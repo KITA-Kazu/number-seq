@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>順番パズルで数学センスを鍛えよう！</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Open+Sans&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, #f06, #f90); /* ポップなグラデーション */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* 画面いっぱいの高さ */
+            margin: 0;
+            color: #333;
+            overflow-y: auto; /* コンテンツがはみ出したらスクロール */
+            position: relative;
+            padding: 20px; /* 全体の余白 */
+            box-sizing: border-box; /* paddingを含めて要素の幅・高さを計算 */
+        }
+
+        body::before { /* 背景にドットパターンを追加 */
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(#fff3 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px 20px; /* パディングを調整 */
+            border-radius: 25px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 500px; /* 最大幅を調整 */
+            width: 100%; /* 親要素の幅に合わせて広がる */
+            position: relative;
+            z-index: 10;
+            border: 5px solid #ffcc00; /* 楽しい枠線 */
+            transition: transform 0.3s ease-in-out;
+            box-sizing: border-box;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            font-family: 'Mochiy Pop One', sans-serif;
+            color: #e91e63; /* ピンク系のタイトル */
+            margin-bottom: 25px; /* マージンを調整 */
+            font-size: 2.2em; /* フォントサイズを調整 */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        #question-text {
+            font-size: 1.3em; /* フォントサイズを調整 */
+            margin-bottom: 20px; /* マージンを調整 */
+            color: #4CAF50; /* 緑色のテキスト */
+            font-weight: bold;
+            min-height: 1.3em;
+        }
+
+        #problem {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px; /* マージンを調整 */
+            font-size: 1.8em; /* 文字サイズ調整 */
+            font-family: 'Mochiy Pop One', sans-serif;
+            color: #3f51b5; /* 青系の数字 */
+            background-color: #e0f2f7;
+            border-radius: 15px;
+            padding: 15px 10px; /* パディングを調整 */
+            box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
+            min-height: 70px; /* 問題表示エリアの高さ確保 */
+            flex-wrap: wrap; /* 小さい画面で折り返す */
+        }
+
+        .problem-item {
+            margin: 0 6px; /* 数字間のスペースを調整 */
+            min-width: 50px; /* 数字の幅を一定に保つ */
+            height: 50px; /* 高さも固定 */
+            text-align: center;
+            background-color: #ffffff;
+            border: 3px solid #64b5f6;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            flex-shrink: 0; /* 縮まないようにする */
+        }
+
+        .blank-box {
+            color: #ff9800;
+            border-color: #ff9800;
+            background-color: #fffde7;
+        }
+
+        #input-area {
+            margin-bottom: 20px; /* マージンを調整 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px; /* ギャップを調整 */
+        }
+
+        #display-answer {
+            background-color: #e0e0e0;
+            border: 3px solid #757575;
+            border-radius: 12px;
+            padding: 12px 15px; /* パディングを調整 */
+            font-size: 1.6em; /* フォントサイズを調整 */
+            width: 180px; /* 幅を調整 */
+            text-align: right;
+            margin-bottom: 12px; /* マージンを調整 */
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            color: #333;
+            min-height: 1.2em;
+        }
+
+        /* 電卓ボタンの配置を横一列に修正 */
+        .calculator-buttons {
+            display: flex;
+            flex-wrap: wrap; /* 折り返しを有効に */
+            justify-content: center;
+            gap: 8px; /* ボタン間のスペース */
+            max-width: 450px; /* 幅を広げて1列に近づける */
+            margin-bottom: 15px;
+        }
+        /* 各数字ボタンのスタイルを調整 */
+        .calc-button {
+            padding: 12px 0;
+            width: 45px; /* ボタンの幅を固定 */
+            background-color: #ffcc80;
+            color: #555;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.3em;
+            font-family: 'Mochiy Pop One', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .calc-button:hover {
+            background-color: #ffb74d;
+            transform: translateY(-1px);
+        }
+
+        .calc-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .calc-button.clear {
+            background-color: #ef9a9a;
+            width: 60px; /* Clear/Delボタンは少し幅広に */
+        }
+
+        .calc-button.clear:hover {
+            background-color: #e57373;
+        }
+
+        /* Submit/Next/Restart ボタンのスタイル */
+        button#submit-button, button#next-button, button#restart-button {
+            padding: 12px 25px; /* パディングを調整 */
+            background-color: #ff4081;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em; /* フォントサイズを調整 */
+            font-family: 'Mochiy Pop One', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px; /* ギャップを調整 */
+            margin-top: 8px; /* マージンを調整 */
+        }
+
+        button#submit-button:hover, button#next-button:hover, button#restart-button:hover {
+            background-color: #e91e63;
+            transform: translateY(-2px);
+        }
+
+        button#submit-button:active, button#next-button:active, button#restart-button:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #submit-button::before {
+            content: '✅';
+        }
+
+        #next-button::before {
+            content: '➡️';
+        }
+
+        #restart-button::before {
+            content: '🔄';
+        }
+
+        #feedback {
+            margin-top: 15px; /* マージンを調整 */
+            font-size: 1.5em; /* 正解/不正解時のフィードバックを大きくする */
+            font-weight: bold;
+            min-height: 1.8em;
+            transition: color 0.3s ease, transform 0.3s ease; /* アニメーション追加 */
+        }
+
+        .correct {
+            color: #4CAF50;
+            animation: popIn 0.5s ease-out forwards; /* 正解時のアニメーション */
+        }
+
+        .incorrect {
+            color: #f44336;
+            animation: shake 0.5s ease-out; /* 不正解時のアニメーション */
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #result-area {
+            background-color: #e8f5e9;
+            padding: 25px; /* パディングを調整 */
+            border-radius: 20px;
+            border: 4px dashed #4CAF50;
+            margin-top: 25px; /* マージンを調整 */
+        }
+
+        #result-area h2 {
+            font-family: 'Mochiy Pop One', sans-serif;
+            color: #2e7d32;
+            font-size: 2.5em; /* フォントサイズを調整 */
+            margin-bottom: 18px; /* マージンを調整 */
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        #result-area p {
+            font-size: 1.3em; /* フォントサイズを調整 */
+            color: #388e3c;
+            margin-bottom: 22px; /* マージンを調整 */
+        }
+
+        /* ヒント表示エリア */
+        #hint-area {
+            margin-top: 20px;
+            background-color: #fffde7;
+            border: 2px solid #FFD600;
+            border-radius: 10px;
+            padding: 15px;
+            color: #ff9800;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: none; /* 初期状態では非表示 */
+            animation: fadeIn 0.5s ease-out;
+        }
+        #hint-area span {
+            display: block;
+            margin-top: 5px;
+            font-family: 'Mochiy Pop One', sans-serif;
+            font-size: 1.2em;
+            color: #d17500;
+        }
+
+        .final-hint { /* 全問正解時のヒント */
+            font-family: 'Mochiy Pop One', sans-serif;
+            font-size: 1.8em; /* フォントサイズを調整 */
+            color: #FFC107;
+            background-color: #fffee0;
+            padding: 12px 20px; /* パディングを調整 */
+            border-radius: 15px;
+            border: 3px solid #FFD600;
+            display: inline-block;
+            margin-top: 18px; /* マージンを調整 */
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* アニメーション */
+        @keyframes bounceIn {
+            0% { transform: scale(0.1); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); box-shadow: 0 0 15px rgba(255, 193, 7, 0.7); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes popIn { /* 正解時のアニメーション */
+            0% { transform: scale(0.5); opacity: 0; }
+            75% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake { /* 不正解時のアニメーション */
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeIn { /* ヒント表示時のアニメーション */
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+
+        /* レスポンシブデザインの調整 */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            #question-text { font-size: 1.1em; }
+            #problem { font-size: 1.6em; padding: 12px 8px; }
+            .problem-item { margin: 0 4px; min-width: 40px; height: 40px; }
+            #display-answer { width: 160px; font-size: 1.4em; padding: 10px 12px; }
+            .calculator-buttons { max-width: 350px; gap: 6px; }
+            .calc-button { width: 40px; padding: 10px 0; font-size: 1.2em; }
+            .calc-button.clear { width: 55px; }
+            button#submit-button, button#next-button, button#restart-button { padding: 10px 20px; font-size: 1.1em; }
+            #feedback { font-size: 1.3em; }
+            #result-area h2 { font-size: 2em; }
+            #result-area p { font-size: 1.1em; }
+            .final-hint { font-size: 1.6em; padding: 10px 15px; }
+            #hint-area { font-size: 1em; padding: 12px; }
+            #hint-area span { font-size: 1.1em; }
+        }
+
+        @media (max-width: 400px) {
+            .container { padding: 20px 10px; }
+            h1 { font-size: 1.5em; margin-bottom: 20px; }
+            #question-text { font-size: 1em; margin-bottom: 15px; }
+            #problem { font-size: 1.3em; padding: 10px 5px; }
+            .problem-item { margin: 0 3px; min-width: 35px; height: 35px; }
+            #display-answer { width: 140px; font-size: 1.3em; padding: 8px 10px; }
+            .calculator-buttons { max-width: 290px; gap: 4px; }
+            .calc-button { width: 35px; padding: 8px 0; font-size: 1.1em; }
+            .calc-button.clear { width: 50px; }
+            button#submit-button, button#next-button, button#restart-button { padding: 8px 15px; font-size: 1em; }
+            #feedback { font-size: 1.1em; }
+            #result-area h2 { font-size: 1.8em; }
+            #result-area p { font-size: 1em; }
+            .final-hint { font-size: 1.4em; padding: 8px 12px; }
+            #hint-area { font-size: 0.9em; padding: 10px; }
+            #hint-area span { font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔢 順番パズル！ 算数マスターへの道 🔢</h1>
+        <div id="game-area">
+            <p id="question-text"></p>
+            <div id="problem">
+                <!-- ここにJavaScriptで数字と空白ボックスを動的に生成します -->
+            </div>
+            <div id="input-area">
+                <div id="display-answer"></div> <!-- 電卓表示部分 -->
+                <div class="calculator-buttons">
+                    <!-- 数字ボタンを1列に配置 -->
+                    <button class="calc-button" data-value="1">1</button>
+                    <button class="calc-button" data-value="2">2</button>
+                    <button class="calc-button" data-value="3">3</button>
+                    <button class="calc-button" data-value="4">4</button>
+                    <button class="calc-button" data-value="5">5</button>
+                    <button class="calc-button" data-value="6">6</button>
+                    <button class="calc-button" data-value="7">7</button>
+                    <button class="calc-button" data-value="8">8</button>
+                    <button class="calc-button" data-value="9">9</button>
+                    <button class="calc-button" data-value="0">0</button>
+                    <button class="calc-button clear" data-value="C">C</button>
+                    <button class="calc-button clear" data-value="Del">Del</button>
+                </div>
+                <button id="submit-button">これだ！</button>
+            </div>
+            <p id="feedback"></p>
+            <div id="hint-area" class="hidden">
+                ヒント：
+                <span id="current-hint-text"></span>
+            </div>
+            <button id="next-button" class="hidden">次の問題へ！</button>
+        </div>
+        <div id="result-area" class="hidden">
+            <h2>🎉 全問正解おめでとう！ 🎉</h2>
+            <p>君は算数マスターだ！</p>
+            <p class="final-hint">宝のありかのヒントは… **バク**</p>
+            <button id="restart-button">もう一度遊ぶ</button>
+        </div>
+    </div>
+    <script>
+        const questionText = document.getElementById('question-text');
+        const problemContainer = document.getElementById('problem');
+        const displayAnswer = document.getElementById('display-answer');
+        const calculatorButtons = document.querySelector('.calculator-buttons');
+        const submitButton = document.getElementById('submit-button');
+        const feedbackText = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-button');
+        const gameArea = document.getElementById('game-area');
+        const resultArea = document.getElementById('result-area');
+        const restartButton = document.getElementById('restart-button');
+        const hintArea = document.getElementById('hint-area');
+        const currentHintText = document.getElementById('current-hint-text');
+
+        let currentQuestionIndex = 0;
+        let correctAnswersCount = 0;
+        let currentAnswer = 0;
+        let currentInput = '';
+        let lastIncorrectQuestionIndex = -1; // 不正解だった問題のインデックスを保持
+
+        const questions = [
+            {
+                generate: () => {
+                    const start = Math.floor(Math.random() * 5) * 2 + 2;
+                    return [start, start + 2, start + 4, start + 6, start + 8, start + 10];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "2つずつ増えているよ！"
+            },
+            {
+                generate: () => {
+                    const start = Math.floor(Math.random() * 5) * 2 + 1;
+                    return [start, start + 2, start + 4, start + 6, start + 8, start + 10];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "奇数が2つずつ増えているよ！"
+            },
+            {
+                generate: () => {
+                    const start = Math.floor(Math.random() * 10) + 1;
+                    return [start, start + 3, start + 6, start + 9, start + 12, start + 15];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "3つずつ増えているよ！"
+            },
+            {
+                generate: () => {
+                    const multiplier = Math.floor(Math.random() * 8) + 2;
+                    const startNum = Math.floor(Math.random() * 3) + 1;
+                    return [
+                        multiplier * startNum,
+                        multiplier * (startNum + 1),
+                        multiplier * (startNum + 2),
+                        multiplier * (startNum + 3),
+                        multiplier * (startNum + 4),
+                        multiplier * (startNum + 5)
+                    ];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "同じ数をかけているよ！"
+            },
+            {
+                generate: () => {
+                    const start = Math.floor(Math.random() * 3) + 1;
+                    return [start, start * 2, start * 4, start * 8, start * 16, start * 32];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "2倍ずつになっているよ！"
+            },
+            { // Q6をフィボナッチ系に変更
+                generate: () => {
+                    const fibStart1 = Math.floor(Math.random() * 5) + 1; // 1から5
+                    const fibStart2 = Math.floor(Math.random() * 5) + 1; // 1から5
+                    let seq = [fibStart1, fibStart2];
+                    for (let i = 2; i < 6; i++) {
+                        seq.push(seq[i - 1] + seq[i - 2]);
+                    }
+                    return seq;
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "前の2つの数を足すと次の数になるよ！"
+            },
+            {
+                generate: () => {
+                    const end = Math.floor(Math.random() * 10) + 1;
+                    return [end * 243, end * 81, end * 27, end * 9, end * 3, end];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "3で割っているよ！"
+            },
+            {
+                generate: () => {
+                    const start = Math.floor(Math.random() * 20) + 50;
+                    const minus = Math.floor(Math.random() * 5) + 2;
+                    return [start, start - minus, start - (minus * 2), start - (minus * 3), start - (minus * 4), start - (minus * 5)];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "同じ数ずつ減っているよ！"
+            },
+            {
+                generate: () => {
+                    const start = Math.floor(Math.random() * 5) + 1;
+                    let seq = [start];
+                    for (let i = 1; i < 6; i++) {
+                        seq.push(seq[i - 1] + i);
+                    }
+                    return seq;
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "1, 2, 3…と増える数が変わるよ！"
+            },
+            {
+                generate: () => {
+                    const start = Math.floor(Math.random() * 3) + 2;
+                    const val1 = start;
+                    const val2 = val1 * 2 - 1;
+                    const val3 = val2 * 2 - 1;
+                    const val4 = val3 * 2 - 1;
+                    const val5 = val4 * 2 - 1;
+                    const val6 = val5 * 2 - 1;
+                    return [val1, val2, val3, val4, val5, val6];
+                },
+                blankPos: () => Math.floor(Math.random() * 3) + 2,
+                hint: "前の数を2倍して1を引くと次の数になるよ！"
+            }
+        ];
+
+        function generateProblem() {
+            const question = questions[currentQuestionIndex];
+            const sequence = question.generate();
+            const blankPosition = question.blankPos();
+            currentAnswer = sequence[blankPosition];
+
+            questionText.textContent = `Q${correctAnswersCount + 1}.`;
+            problemContainer.innerHTML = '';
+
+            for (let i = 0; i < sequence.length; i++) {
+                const item = document.createElement('span');
+                item.classList.add('problem-item');
+
+                if (i === blankPosition) {
+                    item.textContent = '□';
+                    item.classList.add('blank-box');
+                } else {
+                    item.textContent = sequence[i];
+                }
+                problemContainer.appendChild(item);
+            }
+
+            currentInput = '';
+            displayAnswer.textContent = '';
+            feedbackText.textContent = '';
+            hintArea.classList.add('hidden'); // 新しい問題ではヒントを非表示
+            currentHintText.textContent = ''; // ヒントテキストもクリア
+
+            submitButton.classList.remove('hidden');
+            nextButton.classList.add('hidden');
+            // 電卓ボタンの無効化を解除
+            Array.from(calculatorButtons.children).forEach(button => button.disabled = false);
+            lastIncorrectQuestionIndex = -1; // 問題が生成されたら不正解インデックスをリセット
+        }
+
+        function handleCalculatorInput(value) {
+            // 回答後でなければ電卓操作を受け付ける
+            // submitButtonがhiddenクラスを持っていない（表示されている）間は入力可能
+            if (!submitButton.classList.contains('hidden')) {
+                if (value === 'C') {
+                    currentInput = '';
+                } else if (value === 'Del') {
+                    currentInput = currentInput.slice(0, -1);
+                } else {
+                    if (currentInput.length < 3) {
+                        currentInput += value;
+                    }
+                }
+                displayAnswer.textContent = currentInput;
+            }
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(currentInput);
+
+            if (isNaN(userAnswer) || currentInput === '') {
+                feedbackText.textContent = '数字を入力してね！';
+                feedbackText.className = 'incorrect';
+                return; // この場合はDel/Cは無効化されない
+            }
+
+            if (userAnswer === currentAnswer) {
+                feedbackText.textContent = '大正解！やったね！🎉';
+                feedbackText.className = 'correct';
+                correctAnswersCount++;
+                currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+                hintArea.classList.add('hidden'); // 正解時はヒントを隠す
+                currentHintText.textContent = ''; // ヒントテキストもクリア
+                lastIncorrectQuestionIndex = -1; // 正解したのでリセット
+            } else {
+                feedbackText.textContent = `残念！もう一度挑戦してね！`;
+                feedbackText.className = 'incorrect';
+                
+                // 不正解だった問題のインデックスを保存
+                if (lastIncorrectQuestionIndex === -1) { // 連続で間違えた場合は最初の不正解のヒントを表示し続ける
+                    lastIncorrectQuestionIndex = currentQuestionIndex;
+                }
+                
+                currentQuestionIndex = 0; // 不正解の場合、最初の問題に戻る
+                correctAnswersCount = 0; // 正解数もリセット
+
+                // 不正解だった問題のヒントを表示する
+                if (lastIncorrectQuestionIndex !== -1 && questions[lastIncorrectQuestionIndex].hint) {
+                    currentHintText.textContent = questions[lastIncorrectQuestionIndex].hint;
+                    hintArea.classList.remove('hidden');
+                } else {
+                    hintArea.classList.add('hidden'); // ヒントがない場合は非表示
+                }
+            }
+
+            submitButton.classList.add('hidden');
+            nextButton.classList.remove('hidden');
+            // 回答後は数字ボタンのみ無効化し、Del/Cは有効のままにする
+            Array.from(calculatorButtons.children).forEach(button => {
+                if (button.dataset.value !== 'C' && button.dataset.value !== 'Del') {
+                    button.disabled = true;
+                }
+            });
+        }
+
+        function nextQuestion() {
+            if (correctAnswersCount < questions.length) {
+                generateProblem();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            gameArea.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+            // 全問終了後は全ての電卓ボタンを無効化
+            Array.from(calculatorButtons.children).forEach(button => button.disabled = true);
+        }
+
+        function restartGame() {
+            currentQuestionIndex = 0;
+            correctAnswersCount = 0;
+            resultArea.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            feedbackText.textContent = '';
+            hintArea.classList.add('hidden'); // 再スタート時もヒントを隠す
+            currentHintText.textContent = '';
+            lastIncorrectQuestionIndex = -1; // リセット
+            generateProblem();
+        }
+
+        calculatorButtons.addEventListener('click', (event) => {
+            if (event.target.classList.contains('calc-button')) {
+                // disabledでないボタンのみ処理
+                if (!event.target.disabled) {
+                    handleCalculatorInput(event.target.dataset.value);
+                }
+            }
+        });
+        submitButton.addEventListener('click', checkAnswer);
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', restartGame);
+
+        generateProblem();
+    </script>
+</body>
+</html>
